@@ -182,7 +182,7 @@ def coletar_querido(dias=4):
         try:
             res = json.loads(get(f"https://queridodiario.ok.org.br/api/gazettes?{q}", timeout=90))
         except Exception as e:
-            print(f"  Querido Diário: falhou ({type(e).__name__})")
+            print(f"  Querido Diário: falhou ({type(e).__name__} {getattr(e, 'code', '')})")
             break
         total = res.get("total_gazettes", 0)
         gs = res.get("gazettes", [])
