@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Vagas Médicas</title>
+<meta name="description" content="Concursos e processos seletivos abertos para médico, por estado, cidade e raio. Atualizado todo dia.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231f5eff'/><path d='M16 8v16M8 16h16' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#5c6370;--line:#e3e6eb;--blue:#1f5eff;--blue-soft:#e8efff;
+--green:#127a3e;--green-soft:#e3f5ea;--amber:#94600b;--amber-soft:#fdf1dc;--red:#b42318;--red-soft:#fde7e5;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--ink:#e9ebef;--muted:#9aa1ad;--line:#2a2f38;--blue:#7aa2ff;
+--blue-soft:#1b2540;--green:#5fd18f;--green-soft:#143022;--amber:#f2bd5c;--amber-soft:#35290f;--red:#ff8a80;--red-soft:#3a1714}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header .wrap{padding-top:22px;padding-bottom:18px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue);text-transform:uppercase}
+h1{margin:4px 0 4px;font-size:26px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0}
+.filtros{display:grid;grid-template-columns:110px minmax(180px,1.4fr) 150px minmax(160px,1fr);gap:12px;margin-top:18px;align-items:end}
+@media (max-width:760px){.filtros{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+select,input[type=text],input[type=search]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+select:focus,input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.opcoes{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;align-items:center;color:var(--muted);font-size:14px}
+.opcoes label{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:14px;font-weight:500;color:var(--ink)}
+main .wrap{padding-top:18px;padding-bottom:40px}
+.resumo{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.pilula{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted)}
+.pilula b{color:var(--ink)}
+.aviso{background:var(--amber-soft);color:var(--amber);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:14px}
+h2{font-size:18px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.orgao{font-weight:650;font-size:16px}
+.local{color:var(--muted);font-size:13px;margin-top:2px}
+.prazo{text-align:right;white-space:nowrap;font-size:13px;color:var(--muted)}
+.prazo b{display:block;font-size:15px;color:var(--ink)}
+.prazo.urgente b{color:var(--red)}.prazo.logo b{color:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.g{background:var(--green-soft);border-color:transparent;color:var(--green);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.tag{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--muted)}
+.novo{font-size:11px;font-weight:700;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+a{color:var(--blue)}
+.trecho{font-size:13.5px;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 10px;margin:8px 0 0}
+.vazio{color:var(--muted);padding:18px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:var(--radius)}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:20px 0 40px}
+footer li{margin-bottom:4px}
+.mais{display:block;margin:6px auto 0;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">Radar de Vagas Médicas</div>
+  <h1>Concursos e seleções abertos para médico</h1>
+  <p class="sub" id="atualizado">Carregando…</p>
+  <div class="filtros">
+    <div><label for="uf">Estado</label><select id="uf"><option value="">Todos</option></select></div>
+    <div><label for="cidade">Cidade-base</label><input id="cidade" type="text" list="lista-cidades" placeholder="Escolha o estado e digite a cidade" autocomplete="off"><datalist id="lista-cidades"></datalist></div>
+    <div><label for="raio">Raio (linha reta)</label><select id="raio">
+      <option value="30">até 30 km</option><option value="50">até 50 km</option><option value="80">até 80 km</option>
+      <option value="100" selected>até 100 km</option><option value="150">até 150 km</option><option value="250">até 250 km</option>
+      <option value="0">sem limite</option></select></div>
+    <div><label for="busca">Buscar</label><input id="busca" type="search" placeholder="órgão, cargo, cidade…"></div>
+  </div>
+  <div class="opcoes">
+    <label><input type="checkbox" id="so-generalista" checked> Só cargos de generalista (clínico, PSF/ESF, plantonista)</label>
+    <label><input type="checkbox" id="estaduais" checked> Incluir órgãos do estado todo</label>
+    <span>Ordenar: <select id="ordem" style="width:auto;padding:5px 8px"><option value="prazo">prazo</option><option value="dist">distância</option><option value="novo">mais novos</option></select></span>
+  </div>
+</div></header>
+
+<main><div class="wrap">
+  <div id="aviso"></div>
+  <div class="resumo" id="resumo"></div>
+  <div id="concursos"></div>
+  <h2>Mais Médicos</h2>
+  <div id="mm"></div>
+  <h2>Trechos de diários oficiais</h2>
+  <p class="sub" style="margin:-4px 0 10px;font-size:13px">Busca no texto dos diários de ~950 municípios pelo Querido Diário. São trechos, não vagas confirmadas: abra o diário e confira.</p>
+  <div id="diarios"></div>
+</div></main>
+
+<footer><div class="wrap">
+  <b>Como ler esta página</b>
+  <ul>
+    <li><b>Quem decide se você pode se inscrever é o item de requisitos do edital</b>, não o nome do cargo. "Generalista" aqui é só uma leitura do nome do cargo [INFERÊNCIA]: confira se o edital pede residência, RQE, título ou experiência.</li>
+    <li>Concurso com inscrição encerrada não aparece. O prazo vem do PCI Concursos [AGREGADOR]: confirme no edital oficial.</li>
+    <li>Distância em linha reta entre os centros dos municípios (IBGE). Pela estrada costuma dar 20–40% a mais.</li>
+    <li>Fontes: PCI Concursos (listas de cargo de médico), Querido Diário (Open Knowledge Brasil), Ministério da Saúde (Mais Médicos), IBGE. Coleta automática uma vez por dia; nada aqui é anúncio pago.</li>
+    <li>A página não guarda nada sobre você: as escolhas de filtro ficam só no seu navegador.</li>
+  </ul>
+</div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const sa = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const UFS = ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
+let MUN = {}, PORUF = {}, DADOS = null, limite = 40;
+
+function km(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+function dataBR(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+function diasAte(iso) { const h = new Date(); h.setHours(0,0,0,0); return Math.round((new Date(iso + 'T00:00:00') - h) / 864e5); }
+function esc(s) { return (s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function base() {
+  const uf = $('#uf').value, nome = sa($('#cidade').value);
+  if (!uf || !nome) return null;
+  return (PORUF[uf] || []).find(m => sa(m.nome) === nome) || null;
+}
+
+function salvar() {
+  const f = {uf: $('#uf').value, cidade: $('#cidade').value, raio: $('#raio').value, g: $('#so-generalista').checked,
+             e: $('#estaduais').checked, o: $('#ordem').value};
+  localStorage.setItem('radar-filtros', JSON.stringify(f));
+  const p = new URLSearchParams({uf: f.uf, cidade: f.cidade, raio: f.raio});
+  history.replaceState(null, '', '#' + p.toString());
+}
+function restaurar() {
+  let f = {};
+  try { f = JSON.parse(localStorage.getItem('radar-filtros') || '{}'); } catch (e) {}
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('uf') !== null) Object.assign(f, {uf: h.get('uf') || '', cidade: h.get('cidade') || '', raio: h.get('raio') || '100'});
+  if (f.uf !== undefined) $('#uf').value = f.uf;
+  preencherCidades();
+  if (f.cidade) $('#cidade').value = f.cidade;
+  if (f.raio) $('#raio').value = f.raio;
+  if (f.g !== undefined) $('#so-generalista').checked = f.g;
+  if (f.e !== undefined) $('#estaduais').checked = f.e;
+  if (f.o) $('#ordem').value = f.o;
+}
+function preencherCidades() {
+  const uf = $('#uf').value, dl = $('#lista-cidades');
+  dl.innerHTML = (PORUF[uf] || []).map(m => `<option value="${esc(m.nome)}">`).join('');
+  $('#cidade').disabled = !uf;
+  $('#cidade').placeholder = uf ? 'Digite a cidade' : 'Escolha o estado primeiro';
+}
+
+function noFiltro(item, b, raio) {
+  const uf = $('#uf').value;
+  if (uf && item.uf !== uf) return false;
+  item._dist = null;
+  if (item.abrangencia === 'estado') return $('#estaduais').checked;
+  if (b && item.ibge && MUN[item.ibge]) {
+    item._dist = km(b, MUN[item.ibge]);
+    if (raio && item._dist > raio) return false;
+  } else if (b && raio) return false;
+  return true;
+}
+
+function render() {
+  if (!DADOS) return;
+  salvar();
+  const b = base(), raio = +$('#raio').value, soG = $('#so-generalista').checked, q = sa($('#busca').value);
+  const casa = t => !q || sa(t).includes(q);
+  let cs = DADOS.concursos.filter(c => noFiltro(c, b, raio) && (!soG || c.tem_generalista)
+    && casa([c.orgao, c.titulo, c.municipio, c.uf, ...c.cargos.map(x => x.nome)].join(' ')));
+  const ord = $('#ordem').value;
+  cs.sort((x, y) => ord === 'dist' ? ((x._dist ?? 1e9) - (y._dist ?? 1e9))
+    : ord === 'novo' ? (y.visto_em || '').localeCompare(x.visto_em || '')
+    : (x.inscricao_fim || '9999').localeCompare(y.inscricao_fim || '9999'));
+  const ds = DADOS.diarios.filter(d => noFiltro(d, b, raio) && (!soG || d.tem_generalista) && casa([d.municipio, d.uf, ...d.trechos].join(' ')));
+
+  const onde = b ? `${b.nome}/${b.uf}${raio ? ' + ' + raio + ' km' : ''}` : ($('#uf').value || 'Brasil');
+  $('#resumo').innerHTML = `<span class="pilula"><b>${cs.length}</b> concurso(s) aberto(s) · ${esc(onde)}</span>`
+    + `<span class="pilula"><b>${cs.filter(c => c.inscricao_fim && diasAte(c.inscricao_fim) <= 7).length}</b> encerram em até 7 dias</span>`
+    + `<span class="pilula"><b>${ds.length}</b> trecho(s) de diário</span>`;
+  if ($('#uf').value && $('#cidade').value && !b)
+    $('#resumo').innerHTML += `<span class="pilula" style="color:var(--red)">Cidade não encontrada em ${$('#uf').value}: escolha da lista</span>`;
+
+  $('#concursos').innerHTML = cs.length ? cs.slice(0, limite).map(card).join('')
+    + (cs.length > limite ? `<button class="mais" onclick="limite+=40;render()">Mostrar mais (${cs.length - limite})</button>` : '')
+    : `<div class="vazio">Nenhum concurso aberto com esses filtros. Tente aumentar o raio${soG ? ' ou incluir especialidades' : ''}.</div>`;
+
+  $('#diarios').innerHTML = ds.length ? ds.slice(0, 30).map(d => `<div class="card">
+      <div class="topo"><div><div class="orgao">${esc(d.municipio)}/${esc(d.uf)}</div>
+      <div class="local">${esc(d.titulo)}${d._dist != null ? ' · ' + Math.round(d._dist) + ' km' : ''}</div></div>
+      <div class="prazo"><a href="${esc(d.url)}" target="_blank" rel="noopener">Abrir o diário</a></div></div>
+      ${d.trechos.slice(0, 2).map(t => `<p class="trecho">${esc(t)}</p>`).join('')}
+      <div class="meta" style="margin-top:8px"><span class="tag">${esc(d.tag)}</span></div></div>`).join('')
+    : `<div class="vazio">Nenhum trecho de seleção de médico nos diários dessa região nos últimos 30 dias.</div>`;
+}
+
+function card(c) {
+  const d = c.inscricao_fim ? diasAte(c.inscricao_fim) : null;
+  const cls = d === null ? '' : d <= 3 ? 'urgente' : d <= 7 ? 'logo' : '';
+  const prazo = d === null ? '<b>prazo a confirmar</b>no edital'
+    : `<b>${d === 0 ? 'último dia' : d === 1 ? 'amanhã' : 'faltam ' + d + ' dias'}</b>inscrição até ${dataBR(c.inscricao_fim)}`;
+  const novo = c.visto_em && diasAte(c.visto_em) >= -2 ? '<span class="novo">NOVO</span>' : '';
+  const local = c.abrangencia === 'estado' ? `${esc(c.uf)} · órgão de abrangência estadual (cidade não identificada)`
+    : `${esc(c.municipio)}/${esc(c.uf)}${c._dist != null ? ' · ' + Math.round(c._dist) + ' km em linha reta' : ''}`;
+  const cargos = [...c.cargos].sort((a, b) => (a.tipo === 'generalista' ? 0 : 1) - (b.tipo === 'generalista' ? 0 : 1));
+  return `<div class="card"><div class="topo"><div><div class="orgao">${esc(c.orgao)}${novo}</div>
+    <div class="local">${local}</div></div><div class="prazo ${cls}">${prazo}</div></div>
+    <div class="chips">${cargos.slice(0, 10).map(x => `<span class="chip ${x.tipo === 'generalista' ? 'g' : ''}">${esc(x.nome)}</span>`).join('')}${cargos.length > 10 ? `<span class="chip">+${cargos.length - 10}</span>` : ''}</div>
+    <div class="meta">${c.resumo ? `<span>${esc(c.resumo)}</span>` : ''}<a href="${esc(c.url)}" target="_blank" rel="noopener">Ver o anúncio</a><span class="tag">${esc(c.tag)}</span></div></div>`;
+}
+
+function renderMM() {
+  const mm = DADOS.mais_medicos || [];
+  const ad = mm.filter(m => m.adesao_medicos);
+  $('#mm').innerHTML = (ad.length ? ad.map(m => `<div class="card"><div class="orgao">⭐ Chamamento de adesão de médicos</div>
+      <div class="meta" style="margin-top:4px"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo)}</a><span class="tag">${m.tag}</span></div></div>`).join('')
+    : `<div class="card"><div class="local" style="margin:0">Nenhum chamamento de adesão de médicos aberto na página oficial agora. É nele que o médico se inscreve; as vagas por município saem antes, na confirmação dos municípios.</div></div>`)
+    + `<details><summary>Últimas publicações do programa (${mm.length})</summary><ul>${mm.slice(0, 15).map(m =>
+      `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo)}</a></li>`).join('')}</ul>
+      <div class="tag">${esc((mm[0] || {}).tag || '')} · Ministério da Saúde</div></details>`;
+}
+
+async function iniciar() {
+  UFS.forEach(u => $('#uf').insertAdjacentHTML('beforeend', `<option>${u}</option>`));
+  const [m, v] = await Promise.all([fetch('dados/municipios.json').then(r => r.json()),
+                                    fetch('dados/vagas.json', {cache: 'no-cache'}).then(r => r.json())]);
+  for (const [ibge, nome, uf, lat, lon] of m.municipios) {
+    const x = {ibge, nome, uf, lat, lon}; MUN[ibge] = x; (PORUF[uf] = PORUF[uf] || []).push(x);
+  }
+  Object.values(PORUF).forEach(l => l.sort((a, b) => a.nome.localeCompare(b.nome, 'pt')));
+  DADOS = v;
+  const g = new Date(v.gerado_em);
+  $('#atualizado').textContent = `Atualizado em ${g.toLocaleDateString('pt-BR')} às ${g.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}. `
+    + `${v.concursos.length} concursos abertos com cargo de médico no país.`;
+  if (v.aviso) $('#aviso').innerHTML = `<div class="aviso">${esc(v.aviso)}</div>`;
+  restaurar(); renderMM(); render();
+  $('#uf').addEventListener('change', () => { $('#cidade').value = ''; preencherCidades(); limite = 40; render(); });
+  ['#cidade', '#busca'].forEach(s => $(s).addEventListener('input', () => { limite = 40; render(); }));
+  ['#raio', '#so-generalista', '#estaduais', '#ordem'].forEach(s => $(s).addEventListener('change', () => { limite = 40; render(); }));
+}
+iniciar().catch(e => { $('#atualizado').textContent = 'Não consegui carregar os dados: ' + e.message; });
+</script>
+</body>
+</html>
